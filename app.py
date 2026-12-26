@@ -7,8 +7,7 @@ import markdown
 import io
 from weasyprint import HTML
 
-app = Flask(__name__)
-
+app = Flask(__name__, template_folder='.') 
 # إعداد مفتاح Gemini باستخدام المكتبة المستقرة
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 if GEMINI_API_KEY:

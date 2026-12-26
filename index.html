@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-i18n="pageTitle">أداة تحسين السيرة الذاتية (ATS)</title>
+    <title data-i18n="pageTitle">أداة تحسين السيرة الذاتية (AI-ATS)</title>
 
     <style>
         * { box-sizing: border-box; font-family: sans-serif; }
@@ -19,9 +19,9 @@
         }
 
         .container {
-            max-width: 700px;
+            max-width: 720px;
             width: 100%;
-            background: rgba(30, 41, 59, 0.75);
+            background: rgba(30, 41, 59, 0.8);
             backdrop-filter: blur(16px);
             color: #f8fafc;
             padding: 30px;
@@ -31,30 +31,43 @@
             height: fit-content;
         }
 
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
 
-        .btn { background: #3b82f6; color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: all 0.3s; }
-        .btn:hover { background: #2563eb; box-shadow: 0 0 12px rgba(59, 130, 246, 0.5); }
-
-        .btn-green { background: #8b5cf6; }
-        .btn-green:hover { background: #7c3aed; box-shadow: 0 0 12px rgba(139, 92, 246, 0.5); }
-
+        .btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.25s;
+        }
+        .btn:hover { background: #2563eb; }
+        .btn:disabled { opacity: 0.65; cursor: not-allowed; }
         .btn-red { background: #ef4444; }
-        .btn-red:hover { background: #dc2626; box-shadow: 0 0 12px rgba(239, 68, 68, 0.5); }
+        .btn-red:hover { background: #dc2626; }
 
         .btn-main {
             width: 100%;
             padding: 14px;
             font-size: 16px;
             margin-top: 15px;
-            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ef4444 100%);
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
             box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
         }
 
         .form-group { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 5px; font-weight: bold; color: #c4b5fd; }
+        label { display: block; margin-bottom: 6px; font-weight: bold; color: #c4b5fd; }
 
-        input[type="text"], input[type="email"], input[type="password"], textarea, select {
+        input[type="text"], textarea, select, input[type="file"] {
             width: 100%;
             padding: 11px;
             background: #090d16;
@@ -62,21 +75,40 @@
             border: 1px solid #475569;
             border-radius: 8px;
             outline: none;
-            transition: all 0.3s;
+            transition: border-color 0.25s;
         }
-        textarea { height: 120px; }
+        input[type="text"]:focus, textarea:focus, select:focus {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.3);
+        }
+        textarea { height: 130px; resize: vertical; }
+
+        .badge {
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            color: #7dd3fc;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+        }
 
         .result-box {
             display: none;
-            margin-top: 20px;
-            padding: 15px;
-            background: rgba(9, 13, 22, 0.9);
+            margin-top: 22px;
+            padding: 18px;
+            background: rgba(9, 13, 22, 0.92);
             border: 1px solid #8b5cf6;
-            color: #f8fafc;
             border-radius: 10px;
+            line-height: 1.7;
         }
+        .result-box h2 { color: #a78bfa; border-bottom: 1px solid rgba(139, 92, 246, 0.35); padding-bottom: 4px; }
+        .result-box ul { padding-inline-start: 20px; }
 
-        .download-buttons { display: flex; gap: 10px; margin-top: 20px; }
+        .download-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
         .download-buttons form { flex: 1; }
         .download-buttons button { width: 100%; }
     </style>
@@ -86,23 +118,28 @@
 <div class="container">
     <div class="header">
         <button class="btn" id="langToggleBtn" onclick="toggleLanguage()" style="background: #475569;">English</button>
-        <div id="remainingBox" style="font-size: 13px; color: #38bdf8;"></div>
+        <div id="remainingBox" class="badge" data-i18n="triesDefault">المحاولات المجانية: 3</div>
     </div>
 
-    <h2 style="color: #f1f5f9; text-align: center; margin-bottom: 16px;" data-i18n="mainHeader">✨ منصة ذكاء سيرة الذاتية (AI-ATS)</h2>
+    <h2 style="color: #f1f5f9; text-align: center; margin-bottom: 18px;" data-i18n="mainHeader">✨ منصة ذكاء السيرة الذاتية (AI-ATS)</h2>
 
     <form id="cvForm" onsubmit="return false;">
         <div class="form-group">
             <label data-i18n="jobTitleLabel">المسمى الوظيفي:</label>
-            <input type="text" id="jobTitle" name="job_title" required placeholder="مثال: AI Engineer / Software Developer">
+            <input type="text" id="jobTitle" name="job_title" required data-i18n-placeholder="jobTitlePlaceholder" placeholder="مثال: AI Engineer / Software Developer">
         </div>
 
         <div class="form-group">
             <label data-i18n="langLabel">اللغة المطلوبة:</label>
             <select name="language" id="outLang" onchange="updatePdfDirection()">
-                <option value="English">الإنجليزية (English)</option>
-                <option value="Arabic">العربية (Arabic)</option>
+                <option value="English" data-i18n="optEn">الإنجليزية (English)</option>
+                <option value="Arabic" data-i18n="optAr">العربية (Arabic)</option>
             </select>
+        </div>
+
+        <div class="form-group">
+            <label data-i18n="styleLabel">شكل/أسلوب السيرة (اختياري — اتركه فارغاً ليبتكر AI الأنسب):</label>
+            <input type="text" id="styleHint" name="style_hint" data-i18n-placeholder="stylePlaceholder" placeholder="مثال: مودرن، أكاديمي، إبداعي، قيادي...">
         </div>
 
         <div class="form-group">
@@ -112,10 +149,8 @@
 
         <div class="form-group">
             <label data-i18n="textLabel">أو الصق النص هنا:</label>
-            <textarea id="cvText" name="cv_text" placeholder="الصق النص هنا..."></textarea>
+            <textarea id="cvText" name="cv_text" data-i18n-placeholder="textPlaceholder" placeholder="الصق نص سيرتك الذاتية هنا..."></textarea>
         </div>
-
-        <input type="hidden" name="pdf_direction" id="pdfDirectionInput" value="ltr">
 
         <button type="button" class="btn btn-main" id="submitBtn" onclick="executeSubmit()" data-i18n="submitBtnText">
             تحسين السيرة الذاتية بالذكاء الاصطناعي 🚀
@@ -123,52 +158,111 @@
     </form>
 
     <div id="resultBox" class="result-box">
-        <h3 style="color: #a78bfa;" data-i18n="resultHeader">النتيجة الذكية:</h3>
+        <h3 style="color: #c4b5fd; margin-top: 0;" data-i18n="resultHeader">النتيجة الذكية:</h3>
         <div id="resultContent"></div>
 
         <div class="download-buttons">
             <form id="pdfForm" action="/download/pdf" method="POST" target="_blank">
                 <input type="hidden" name="content" id="pdfContentInput">
-                <input type="hidden" name="direction" id="pdfFormDirectionInput" value="ltr">
-                <button type="submit" class="btn btn-red">📥 تحميل PDF</button>
+                <input type="hidden" name="direction" id="pdfDirectionInput" value="ltr">
+                <input type="hidden" name="job_title" id="pdfJobTitleInput">
+                <input type="hidden" name="style_hint" id="pdfStyleHintInput">
+                <button type="submit" class="btn btn-red" data-i18n="downloadPdfBtn">📥 تحميل PDF</button>
             </form>
             <form id="wordForm" action="/download/word" method="POST" target="_blank">
                 <input type="hidden" name="content" id="wordContentInput">
-                <button type="submit" class="btn">📥 تحميل Word</button>
+                <input type="hidden" name="job_title" id="wordJobTitleInput">
+                <button type="submit" class="btn" data-i18n="downloadWordBtn">📥 تحميل Word</button>
             </form>
         </div>
     </div>
 </div>
 
 <script>
+    const translations = {
+        ar: {
+            dir: "rtl",
+            pageTitle: "أداة تحسين السيرة الذاتية (AI-ATS)",
+            mainHeader: "✨ منصة ذكاء السيرة الذاتية (AI-ATS)",
+            triesDefault: "المحاولات المجانية: 3",
+            jobTitleLabel: "المسمى الوظيفي:",
+            jobTitlePlaceholder: "مثال: AI Engineer / Software Developer",
+            langLabel: "اللغة المطلوبة:",
+            optEn: "الإنجليزية (English)",
+            optAr: "العربية (Arabic)",
+            styleLabel: "شكل/أسلوب السيرة (اختياري — اتركه فارغاً ليبتكر AI الأنسب):",
+            stylePlaceholder: "مثال: مودرن، أكاديمي، إبداعي، قيادي...",
+            fileLabel: "رفع ملف CV (PDF/DOCX):",
+            textLabel: "أو الصق النص هنا:",
+            textPlaceholder: "الصق نص سيرتك الذاتية هنا...",
+            submitBtnText: "تحسين السيرة الذاتية بالذكاء الاصطناعي 🚀",
+            resultHeader: "النتيجة الذكية:",
+            downloadPdfBtn: "📥 تحميل PDF",
+            downloadWordBtn: "📥 تحميل Word"
+        },
+        en: {
+            dir: "ltr",
+            pageTitle: "AI-ATS Resume Optimizer",
+            mainHeader: "✨ AI-ATS Resume Intelligence Platform",
+            triesDefault: "Free trials: 3",
+            jobTitleLabel: "Job Title:",
+            jobTitlePlaceholder: "e.g., AI Engineer / Software Developer",
+            langLabel: "Target Language:",
+            optEn: "English",
+            optAr: "Arabic",
+            styleLabel: "CV Style (optional — leave blank for AI to design it):",
+            stylePlaceholder: "e.g., modern, academic, creative, executive...",
+            fileLabel: "Upload CV (PDF/DOCX):",
+            textLabel: "Or Paste Text Here:",
+            textPlaceholder: "Paste your CV text here...",
+            submitBtnText: "Optimize CV with AI 🚀",
+            resultHeader: "Smart Result:",
+            downloadPdfBtn: "📥 Download PDF",
+            downloadWordBtn: "📥 Download Word"
+        }
+    };
+
     let currentLang = 'ar';
 
     function toggleLanguage() {
         currentLang = currentLang === 'ar' ? 'en' : 'ar';
+        const t = translations[currentLang];
         const htmlRoot = document.getElementById('htmlRoot');
-        htmlRoot.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+
+        htmlRoot.setAttribute('dir', t.dir);
         htmlRoot.setAttribute('lang', currentLang);
         document.getElementById('langToggleBtn').innerText = currentLang === 'ar' ? 'English' : 'عربي';
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (t[key]) el.innerText = t[key];
+        });
+
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+            const key = el.getAttribute('data-i18n-placeholder');
+            if (t[key]) el.placeholder = t[key];
+        });
     }
 
     function updatePdfDirection() {
         const langSelect = document.getElementById('outLang').value;
-        const dir = (langSelect === 'Arabic') ? 'rtl' : 'ltr';
-        document.getElementById('pdfDirectionInput').value = dir;
-        document.getElementById('pdfFormDirectionInput').value = dir;
+        document.getElementById('pdfDirectionInput').value = (langSelect === 'Arabic') ? 'rtl' : 'ltr';
     }
 
     function executeSubmit() {
         const jobTitle = document.getElementById('jobTitle').value.trim();
+        const styleHint = document.getElementById('styleHint').value.trim();
         const cvText = document.getElementById('cvText').value.trim();
         const cvFile = document.getElementById('cvFile').files.length;
 
-        if (!jobTitle) return alert("يرجى إدخال المسمى الوظيفي");
-        if (!cvText && cvFile === 0) return alert("يرجى وضع النص أو رفع ملف");
+        if (!jobTitle) return alert(currentLang === 'ar' ? "يرجى إدخال المسمى الوظيفي" : "Please enter a job title");
+        if (!cvText && cvFile === 0) return alert(currentLang === 'ar' ? "يرجى وضع النص أو رفع ملف" : "Please paste text or upload a file");
+
+        updatePdfDirection();
 
         const btn = document.getElementById('submitBtn');
         btn.disabled = true;
-        btn.innerText = "جاري التحليل والتحسين بالذكاء الاصطناعي... ⏳";
+        btn.innerText = (currentLang === 'ar') ? "جاري التحليل وتصميم السيرة... ⏳" : "Analyzing and crafting your CV... ⏳";
 
         const formData = new FormData(document.getElementById('cvForm'));
 
@@ -179,22 +273,31 @@
                     alert(data.result || "حدثت مشكلة أثناء المعالجة.");
                     return;
                 }
+
                 const resHtml = data.formatted_html || data.result || "";
                 const rawTextVal = data.raw_text || data.result || "";
 
                 document.getElementById('resultContent').innerHTML = resHtml;
                 document.getElementById('resultBox').style.display = 'block';
-                document.getElementById('pdfContentInput').value = resHtml;
+
+                document.getElementById('pdfContentInput').value = rawTextVal;
+                document.getElementById('pdfJobTitleInput').value = jobTitle;
+                document.getElementById('pdfStyleHintInput').value = styleHint;
+
                 document.getElementById('wordContentInput').value = rawTextVal;
+                document.getElementById('wordJobTitleInput').value = jobTitle;
 
                 if (typeof data.remaining_tries !== "undefined") {
-                    document.getElementById('remainingBox').innerText = `المحاولات المتبقية: ${data.remaining_tries}`;
+                    document.getElementById('remainingBox').innerText =
+                        currentLang === 'ar'
+                            ? `المحاولات المتبقية: ${data.remaining_tries}`
+                            : `Remaining trials: ${data.remaining_tries}`;
                 }
             })
-            .catch(() => alert("حدث خطأ بالاتصال مع السيرفر."))
+            .catch(() => alert(currentLang === 'ar' ? "حدث خطأ بالاتصال مع السيرفر." : "Server connection error."))
             .finally(() => {
                 btn.disabled = false;
-                btn.innerText = "تحسين السيرة الذاتية بالذكاء الاصطناعي 🚀";
+                btn.innerText = translations[currentLang].submitBtnText;
             });
     }
 </script>
